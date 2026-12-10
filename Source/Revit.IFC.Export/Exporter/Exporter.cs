@@ -182,7 +182,9 @@ namespace Revit.IFC.Export.Exporter
 
             EndExport(exporterIFC, document);
             WriteIFCFile(exporterIFC, document);
+#if EZBIM_IFC_INCREMENTAL_RESEARCH
             IncrementalExportCache.SaveSidecar();
+#endif
          }
          catch (Exception ex)
          {
@@ -667,7 +669,9 @@ namespace Revit.IFC.Export.Exporter
                   ExportElementImpl(exporterIFC, element, productWrapper);
                   ExporterUtil.ExportRelatedProperties(exporterIFC, element, productWrapper);
                }
+#if EZBIM_IFC_INCREMENTAL_RESEARCH
                IncrementalExportCache.Record(element);
+#endif
             }
 
             // We are going to clear the parameter cache for the element (not the type) after the export.
@@ -1131,7 +1135,9 @@ namespace Revit.IFC.Export.Exporter
          m_IfcFile = IFCFile.Create(modelOptions);
          exporterIFC.SetFile(m_IfcFile);
          IncrementalExportCache.SetModelOptions(modelOptions);
+#if EZBIM_IFC_INCREMENTAL_RESEARCH
          m_IfcFile = IncrementalExportCache.TryActivate(exporterIFC, document, m_IfcFile);
+#endif
 
          //init common properties
          InitializePropertySets();
