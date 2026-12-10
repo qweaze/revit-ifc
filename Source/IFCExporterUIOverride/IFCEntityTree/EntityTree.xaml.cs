@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Autodesk.Revit.DB;
 using Revit.IFC.Common.Utility;
-using Autodesk.UI.Windows;
+
 using System.Printing;
 using Revit.IFC.Export.Utility;
 
@@ -16,7 +16,7 @@ namespace BIM.IFC.Export.UI
    /// <summary>
    /// Interaction logic for EntityTree.xaml
    /// </summary>
-   public partial class EntityTree : ChildWindow
+   public partial class EntityTree : Window
    {
       private TreeView TreeView { get; } = new TreeView();
 

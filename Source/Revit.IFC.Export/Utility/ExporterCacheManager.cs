@@ -762,8 +762,20 @@ namespace Revit.IFC.Export.Utility
          }
 
          // Special case: if we are sharing the IfcSite, don't clear it after the host
-         // document export.
-         if (fullClear || ExportOptionsCache.ExportLinkedFileAs != LinkedFileExportAs.ExportSameSite)
+         // document export. SameBuilding also keeps site, building, and level cache.
+         bool keepSite = false;
+         bool keepBuilding = false;
+         LinkedFileExportAs linkExportAs = LinkedFileExportAs.ExportAsSeparate;
+
+         if (!fullClear && ExportOptionsCache != null)
+         {
+            linkExportAs = ExportOptionsCache.ExportLinkedFileAs;
+            keepSite = linkExportAs == LinkedFileExportAs.ExportSameSite ||
+               linkExportAs == LinkedFileExportAs.ExportSameBuilding;
+            keepBuilding = linkExportAs == LinkedFileExportAs.ExportSameBuilding;
+         }
+
+         if (fullClear || !keepSite)
          {
             SiteHandle = null;
          }
@@ -775,7 +787,8 @@ namespace Revit.IFC.Export.Utility
          AssemblyInstanceCache.Clear();
          BaseLinkedDocumentGUID = null;
          BeamSystemCache.Clear();
-         BuildingHandle = null;
+         if (fullClear || !keepBuilding)
+            BuildingHandle = null;
          CanExportBeamGeometryAsExtrusionCache.Clear();
          CeilingSpaceRelCache.Clear();
          m_ClassificationCache = null;
@@ -809,7 +822,8 @@ namespace Revit.IFC.Export.Utility
          InternallyCreatedRootHandles.Clear();
          IsExternalParameterValueCache.Clear();
          LengthPrecision = MathUtil.Eps();
-         LevelInfoCache.Clear();
+         if (fullClear || linkExportAs != LinkedFileExportAs.ExportSameBuilding)
+            LevelInfoCache.Clear();
          MaterialIdToStyleHandleCache.Clear();
          MaterialSetUsageCache.Clear();
          MaterialSetCache.Clear();

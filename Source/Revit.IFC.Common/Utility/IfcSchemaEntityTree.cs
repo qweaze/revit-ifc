@@ -291,6 +291,8 @@ namespace Revit.IFC.Common.Utility
 
          if (string.IsNullOrEmpty(schemaLoc))
             schemaLoc = Path.GetDirectoryName(System.Reflection.Assembly.GetCallingAssembly().Location);
+         if (string.IsNullOrEmpty(schemaLoc))
+            schemaLoc = DirectoryUtil.IFCSchemaLocation;
          schemaFilePath = Path.Combine(schemaLoc, schemaFile + ".xsd");
          schemaFileInfo = new FileInfo(schemaFilePath);
          if (!schemaFileInfo.Exists)
@@ -358,7 +360,8 @@ namespace Revit.IFC.Common.Utility
 #if IFC_OPENSOURCE
          // For the open source code, search it from the IfcExporter install folder
          string schemaLoc = Path.GetDirectoryName(System.Reflection.Assembly.GetCallingAssembly().Location);
-         ProcessSchemaFile(schemaLoc, ref schemaProcessed);
+         if (!string.IsNullOrEmpty(schemaLoc) && Directory.Exists(schemaLoc))
+            ProcessSchemaFile(schemaLoc, ref schemaProcessed);
 #endif
          {
             ProcessSchemaFile(DirectoryUtil.IFCSchemaLocation, ref schemaProcessed);

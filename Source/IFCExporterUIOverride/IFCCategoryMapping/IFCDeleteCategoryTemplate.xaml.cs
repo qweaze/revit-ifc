@@ -1,4 +1,4 @@
-﻿using Autodesk.UI.Windows;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +18,7 @@ namespace BIM.IFC.Export.UI
    /// <summary>
    /// Interaction logic for IFCDeleteCategoryTemplate.xaml
    /// </summary>
-   public partial class IFCDeleteCategoryTemplate : ChildWindow
+   public partial class IFCDeleteCategoryTemplate : Window
    {
       public IFCDeleteCategoryTemplate(String templateName)
       {

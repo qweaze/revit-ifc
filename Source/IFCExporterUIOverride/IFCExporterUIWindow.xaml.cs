@@ -1,4 +1,4 @@
-﻿//
+//
 // BIM IFC export alternate UI library: this library works with Autodesk(R) Revit(R) to provide an alternate user interface for the export of IFC files from Revit.
 // Copyright (C) 2016  Autodesk, Inc.
 // 
@@ -20,7 +20,7 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.IFC;
 using Autodesk.Revit.UI;
-using Autodesk.UI.Windows;
+
 using Revit.IFC.Common.Utility;
 using Revit.IFC.Export.Utility;
 using System;
@@ -39,7 +39,7 @@ namespace BIM.IFC.Export.UI
    /// <summary>
    /// The IFC export UI options window.
    /// </summary>
-   public partial class IFCExporterUIWindow : ChildWindow
+   public partial class IFCExporterUIWindow : Window
    {
       // This is intended to be a placeholder for treeView_FilterElement XAML code that isn't ready for release.
       // The code will populate this but the user will have no control.

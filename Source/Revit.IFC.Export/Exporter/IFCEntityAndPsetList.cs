@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Revit.IFC.Common.Utility;
 
 namespace Revit.IFC.Export.Utility
 {
@@ -93,7 +94,11 @@ namespace Revit.IFC.Export.Utility
       public IFCCertifiedEntitiesAndPSets()
       {
          string fileLoc = Path.GetDirectoryName(System.Reflection.Assembly.GetCallingAssembly().Location);
-         string filePath = Path.Combine(fileLoc, "IFCCertifiedEntitiesAndPSets.json");
+         string filePath = string.IsNullOrEmpty(fileLoc) ? null : Path.Combine(fileLoc, "IFCCertifiedEntitiesAndPSets.json");
+         if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+            filePath = Path.Combine(DirectoryUtil.RevitProgramPath, "IFCCertifiedEntitiesAndPSets.json");
+         if (!File.Exists(filePath))
+            throw new FileNotFoundException("IFC certified entities and property sets file is unavailable.", filePath);
 
          if (File.Exists(filePath))
          {

@@ -1,6 +1,6 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using Autodesk.UI.Windows;
+
 using BIM.IFC.Export.UI.Properties;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -117,7 +117,7 @@ namespace BIM.IFC.Export.UI
    /// <summary>
    /// Interaction logic for IFCCategoryMapping.xaml
    /// </summary>
-   public partial class IFCCategoryMapping : ChildWindow, INotifyPropertyChanged
+   public partial class IFCCategoryMapping : Window, INotifyPropertyChanged
    {
       private bool? m_ExportFlagAll = false;
 

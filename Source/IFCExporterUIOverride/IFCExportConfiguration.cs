@@ -57,6 +57,16 @@ namespace BIM.IFC.Export.UI
    /// </summary>
    public class IFCExportConfiguration
    {
+      private static string ProbeResourcesDirectory()
+      {
+         var assembly = typeof(IFCExportConfiguration).Assembly;
+         string assemblyDirectory = System.IO.Path.GetDirectoryName(assembly.Location);
+         if (string.IsNullOrEmpty(assemblyDirectory))
+            throw new InvalidOperationException("IFC configuration resource directory is unavailable.");
+         return assemblyDirectory;
+      }
+      public static bool IsDefinedIfcVersion(IFCVersion version) => Enum.IsDefined(typeof(IFCVersion), version);
+      public static string DescribeIfcVersionError(IFCVersion version) => $"Unsupported IFCVersion: {(int)version}";
       #region GeneralTab
       /// <summary>
       /// The IFCVersion of the configuration.
@@ -539,7 +549,7 @@ namespace BIM.IFC.Export.UI
          configuration.ExportSchedulesAsPsets = schedulesAsPSets;
          configuration.ExportUserDefinedPsets = userDefinedPSets;
          configuration.UseTypePropertiesInInstacePSets = useTypePropertiesInInstacePSets;
-         configuration.ExportUserDefinedPsetsFileName = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + @"\" + configuration.Name + @".txt";
+         configuration.ExportUserDefinedPsetsFileName = System.IO.Path.Combine(ProbeResourcesDirectory(), configuration.Name + ".txt");
          configuration.ExportUserDefinedParameterMapping = userDefinedParameterMapping;
 
          // Items from Advanced Tab
@@ -564,9 +574,14 @@ namespace BIM.IFC.Export.UI
       {
          switch (configuration.IFCVersion)
          {
+            case IFCVersion.IFC2x3FM:
+               {
+                  configuration.ExportUserDefinedPsetsFileName = System.IO.Path.Combine(ProbeResourcesDirectory(), "IFC2x3 COBie 2.4 Design Deliverable.txt");
+                  break;
+               }
             case IFCVersion.IFCSG:
                {
-                  configuration.ExportUserDefinedPsetsFileName = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + @"\IFC-SG Property Mapping Export.txt";
+                  configuration.ExportUserDefinedPsetsFileName = System.IO.Path.Combine(ProbeResourcesDirectory(), "IFC-SG Property Mapping Export.txt");
                   configuration.GeoRefCRSName = "SVY21";
                   configuration.GeoRefCRSDesc = "SVY21 / Singapore TM";
                   configuration.GeoRefEPSGCode = "EPSG:3414";
@@ -620,7 +635,7 @@ namespace BIM.IFC.Export.UI
          {
             s_inSessionConfiguration = new IFCExportConfiguration();
             s_inSessionConfiguration.Name = Resources.InSessionConfiguration;
-            s_inSessionConfiguration.ExportUserDefinedPsetsFileName = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) + @"\DefaultUserDefinedParameterSets.txt";
+            s_inSessionConfiguration.ExportUserDefinedPsetsFileName = System.IO.Path.Combine(ProbeResourcesDirectory(), "DefaultUserDefinedParameterSets.txt");
             s_inSessionConfiguration.ExportUserDefinedParameterMappingFileName = "";
             s_inSessionConfiguration.IsInSession = true;
          }
@@ -773,10 +788,9 @@ namespace BIM.IFC.Export.UI
                {
                   propInfo.SetValue(this, propValue.ToObject(propInfo.PropertyType, serializer));
                }
-               catch (Exception)
+                catch (Exception ex)
                {
-                  // Handle exceptions that may occur during property deserialization to continue loading user configuration.
-                  // The default value should be set.
+                   throw new ArgumentException($"Invalid IFC configuration field '{propName}'.", propName, ex);
                }
 
                continue;
@@ -895,7 +909,7 @@ namespace BIM.IFC.Export.UI
       public void Upgrade(object destination, PropertyInfo propertyInfo, object value)
       {
          if (!propertyInfo.CanWrite || !(value is JValue))
-            return;
+            throw new ArgumentException("Invalid ExportLinkedFiles value");
 
          JValue jvalue = value as JValue;
          switch (jvalue.Type)
@@ -908,20 +922,25 @@ namespace BIM.IFC.Export.UI
                }
             case JTokenType.Integer:
                {
-                  try
-                  {
-                     int jvalueAsInt = (int)(long)jvalue.Value;
-                     if (Enum.IsDefined(typeof(LinkedFileExportAs), jvalueAsInt))
-                     {
-                        propertyInfo.SetValue(destination, (LinkedFileExportAs)jvalueAsInt);
-                     }
-                  }
-                  catch
-                  {
-                     // TODO: Give user error.
-                  }
+                  long number = (long)jvalue.Value;
+                  if (number < int.MinValue || number > int.MaxValue || !Enum.IsDefined(typeof(LinkedFileExportAs), (int)number))
+                     throw new ArgumentException($"Unsupported ExportLinkedFiles value: {number}");
+                  propertyInfo.SetValue(destination, (LinkedFileExportAs)(int)number);
                   break;
                }
+            case JTokenType.String:
+               {
+                  string text = (string)jvalue.Value;
+                  if (bool.TryParse(text, out bool boolean))
+                     propertyInfo.SetValue(destination, boolean ? LinkedFileExportAs.ExportAsSeparate : LinkedFileExportAs.DontExport);
+                  else if (Enum.TryParse(text, true, out LinkedFileExportAs mode) && Enum.IsDefined(typeof(LinkedFileExportAs), mode))
+                     propertyInfo.SetValue(destination, mode);
+                  else
+                     throw new ArgumentException($"Unsupported ExportLinkedFiles value: {text}");
+                  break;
+               }
+            default:
+               throw new ArgumentException($"Unsupported ExportLinkedFiles JSON type: {jvalue.Type}");
          }
       }
    }

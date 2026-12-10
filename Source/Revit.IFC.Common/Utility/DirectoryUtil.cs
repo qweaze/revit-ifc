@@ -41,7 +41,7 @@ namespace Revit.IFC.Common.Utility
       {
          get
          {
-#if IFC_OPENSOURCE
+#if IFC_OPENSOURCE && !R25
             // For the open source code, search it from the IfcExporter install folder
             string schemaLoc = Path.GetDirectoryName(System.Reflection.Assembly.GetCallingAssembly().Location);
             if (!string.IsNullOrEmpty(schemaLoc))
@@ -49,6 +49,9 @@ namespace Revit.IFC.Common.Utility
                return schemaLoc;
             }
 #endif
+            // Revit 2025 includes the complete set of IFC schemas under its IFC
+            // directory. The open-source exporter DLL can live in an add-in folder
+            // without any XSD files, so do not treat that folder as the fallback.
             return Path.Combine(RevitProgramPath, "IFC");
          }
       }
