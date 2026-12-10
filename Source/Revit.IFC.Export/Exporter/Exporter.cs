@@ -289,7 +289,9 @@ namespace Revit.IFC.Export.Exporter
 
             IFCFileDocumentInfo ifcFileDocumentInfo = new IFCFileDocumentInfo(document);
             WriteIFCFile(m_IfcFile, ifcFileDocumentInfo);
+#if EZBIM_IFC_INCREMENTAL_RESEARCH
             IncrementalExportCache.SaveSidecar();
+#endif
          }
          catch (System.Exception ex)
          {
@@ -785,7 +787,9 @@ namespace Revit.IFC.Export.Exporter
                   ExportElementImpl(exporterIFC, element, productWrapper);
                   ExporterUtil.ExportRelatedProperties(exporterIFC, element, productWrapper);
                }
+#if EZBIM_IFC_INCREMENTAL_RESEARCH
                IncrementalExportCache.Record(element);
+#endif
             }
 
             // We are going to clear the parameter cache for the element (not the type) after the export.
@@ -1260,7 +1264,9 @@ namespace Revit.IFC.Export.Exporter
             langType = app.Language;
          ExporterCacheManager.LanguageType = langType;
 
+#if EZBIM_IFC_INCREMENTAL_RESEARCH
           m_IfcFile = IncrementalExportCache.TryActivate(exporterIFC, document, m_IfcFile);
+#endif
 
           IFCFile file = exporterIFC.GetFile();
           CreateGlobalCartesianOrigin(exporterIFC);
